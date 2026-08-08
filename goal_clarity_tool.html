@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goal Clarity Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f0;
+            color: #2c2c2a;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+        
+        .dashboard-container {
+            max-width: 900px;
+        }
+        
+        header {
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #888780;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e0ddd8;
+            border-radius: 2px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #378ADD;
+            transition: width 0.3s ease;
+        }
+        
+        .question-section {
+            margin-bottom: 2rem;
+        }
+        
+        .question-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .question-hint {
+            font-size: 14px;
+            color: #888780;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .input-group.full {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-field label {
+            font-size: 13px;
+            color: #888780;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        
+        input[type="number"],
+        input[type="text"],
+        select {
+            padding: 12px;
+            border: 0.5px solid #d3d1c7;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            color: #2c2c2a;
+            font-family: inherit;
+        }
+        
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #378ADD;
+            box-shadow: 0 0 0 2px rgba(55, 138, 221, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 2rem;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: 0.5px solid #d3d1c7;
+            border-radius: 8px;
+            background: white;
+            color: #2c2c2a;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button:hover:not(:disabled) {
+            border-color: #378ADD;
+            background: #f0f6fb;
+        }
+        
+        button.primary {
+            background: #378ADD;
+            color: white;
+            border-color: #378ADD;
+        }
+        
+        button.primary:hover:not(:disabled) {
+            background: #185FA5;
+            border-color: #185FA5;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Dashboard styles */
+        .dashboard {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 2rem;
+        }
+        
+        .metric-card {
+            background: white;
+            border: 0.5px solid #d3d1c7;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            color: #888780;
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .metric-value {
+            font-size: 20px;
+            font-weight: 500;
+            color: #2c2c2a;
+        }
+        
+        .metric-sublabel {
+            font-size: 11px;
+            color: #b4b2a9;
+            margin-top: 4px;
+        }
+        
+        .controls-section {
+            background: white;
+            border: 0.5px solid #d3d1c7;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .controls-section h3 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+        
+        .slider-control {
+            margin-bottom: 1.5rem;
+        }
+        
+        .slider-control:last-child {
+            margin-bottom: 0;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888780;
+            margin-bottom: 8px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: #e0ddd8;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #378ADD;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #378ADD;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .targets-section {
+            background: white;
+            border: 0.5px solid #d3d1c7;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .targets-section h3 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+        
+        .target-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 0.5px solid #e0ddd8;
+            font-size: 13px;
+        }
+        
+        .target-row:last-child {
+            border-bottom: none;
+        }
+        
+        .target-label {
+            color: #888780;
+        }
+        
+        .target-value {
+            font-weight: 500;
+            color: #2c2c2a;
+            text-align: right;
+        }
+        
+        .export-section {
+            background: white;
+            border: 0.5px solid #d3d1c7;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .export-section p {
+            font-size: 13px;
+            color: #888780;
+            margin-bottom: 1rem;
+        }
+        
+        .note-box {
+            background: #f9f8f5;
+            border-left: 3px solid #378ADD;
+            padding: 1rem;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #5f5e5a;
+            line-height: 1.6;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Interview Phase -->
+        <div id="interviewPhase">
+            <header>
+                <h1>Goal Clarity Tool</h1>
+                <p class="subtitle">Build your business targets</p>
+            </header>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div id="questionsContainer"></div>
+            
+            <div class="button-group">
+                <button id="prevBtn" style="display:none">Back</button>
+                <button id="nextBtn" class="primary">Next</button>
+            </div>
+        </div>
+        
+        <!-- Dashboard Phase -->
+        <div id="dashboardPhase" class="hidden dashboard-container dashboard">
+            <header>
+                <h1>Your business targets</h1>
+                <p class="subtitle">Based on your numbers</p>
+            </header>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Break-even orders</div>
+                    <div class="metric-value" id="breakEvenOrders">—</div>
+                    <div class="metric-sublabel">per month (overhead only)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Orders to goal</div>
+                    <div class="metric-value" id="ordersToGoal">—</div>
+                    <div class="metric-sublabel">per month (with income)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Daily revenue</div>
+                    <div class="metric-value" id="dailyRevenue">—</div>
+                    <div class="metric-sublabel">to hit monthly target</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Contribution</div>
+                    <div class="metric-value" id="contribution">—</div>
+                    <div class="metric-sublabel">per average order</div>
+                </div>
+            </div>
+            
+            <div class="controls-section">
+                <h3>Play with your numbers</h3>
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Annual income goal</span>
+                        <span id="incomeDisplay">$75,000</span>
+                    </div>
+                    <input type="range" id="incomeSlider" min="25000" max="150000" step="5000" value="75000">
+                </div>
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Average order value</span>
+                        <span id="orderValueDisplay">$2,413</span>
+                    </div>
+                    <input type="range" id="orderValueSlider" min="500" max="5000" step="100" value="2413">
+                </div>
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Monthly overhead</span>
+                        <span id="overheadDisplay">$5,000</span>
+                    </div>
+                    <input type="range" id="overheadSlider" min="2000" max="10000" step="200" value="5000">
+                </div>
+            </div>
+            
+            <div class="targets-section">
+                <h3>Your annual targets</h3>
+                <div class="target-row">
+                    <span class="target-label">Required annual revenue</span>
+                    <span class="target-value" id="annualRevenue">—</span>
+                </div>
+                <div class="target-row">
+                    <span class="target-label">Required monthly revenue</span>
+                    <span class="target-value" id="monthlyRevenue">—</span>
+                </div>
+                <div class="target-row">
+                    <span class="target-label">Required weekly revenue</span>
+                    <span class="target-value" id="weeklyRevenue">—</span>
+                </div>
+                <div class="target-row">
+                    <span class="target-label">Orders per month</span>
+                    <span class="target-value" id="ordersPerMonth">—</span>
+                </div>
+                <div class="target-row">
+                    <span class="target-label">Orders per week</span>
+                    <span class="target-value" id="ordersPerWeek">—</span>
+                </div>
+            </div>
+            
+            <div class="export-section">
+                <p>Screenshot these targets or save this page as a PDF to reference while you work.</p>
+                <button class="primary" onclick="window.print()" style="max-width: 200px;">Print / Save as PDF</button>
+                <button onclick="location.reload()" style="max-width: 200px;">Start Over</button>
+            </div>
+            
+            <div class="note-box">
+                <strong>What's next?</strong> Now that you have your targets, track your actual numbers monthly. As you gather real data, these targets will become increasingly accurate. The small adjustments—raising average order by $250, cutting overhead by $100—have huge ripple effects on your targets.
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const questions = [
+            {
+                title: "What annual income do you want to take home?",
+                hint: "This is YOUR pay as the owner. We'll add ~25% to account for taxes.",
+                fields: [
+                    { key: "annualIncome", label: "Annual owner pay goal", type: "currency", placeholder: "$75,000" }
+                ],
+                section: "section1"
+            },
+            {
+                title: "How much do you want to save for the business each year?",
+                hint: "Emergency fund, slow seasons, upgrades, growth. This also gets bulked up ~25% for taxes.",
+                fields: [
+                    { key: "businessSavings", label: "Annual savings goal", type: "currency", placeholder: "$6,000" }
+                ],
+                section: "section1"
+            },
+            {
+                title: "Fixed monthly expenses: Rent/mortgage",
+                hint: "What do you pay each month? (If annual, we'll convert it.)",
+                fields: [
+                    { key: "rent", label: "Amount", type: "currency", placeholder: "$1,500" },
+                    { key: "rentPeriod", label: "Monthly or Annual?", type: "select", options: ["Monthly", "Annual"] }
+                ],
+                section: "section2"
+            },
+            {
+                title: "Loan payments",
+                hint: "Car, equipment, business loan, etc. — per month.",
+                fields: [
+                    { key: "loan", label: "Amount", type: "currency", placeholder: "$300" },
+                    { key: "loanPeriod", label: "Monthly or Annual?", type: "select", options: ["Monthly", "Annual"] }
+                ],
+                section: "section2"
+            },
+            {
+                title: "Utilities, phone, internet",
+                hint: "Rough monthly estimate.",
+                fields: [
+                    { key: "utilities", label: "Amount", type: "currency", placeholder: "$300" },
+                    { key: "utilitiesPeriod", label: "Monthly or Annual?", type: "select", options: ["Monthly", "Annual"] }
+                ],
+                section: "section2"
+            },
+            {
+                title: "Insurance and property tax",
+                hint: "Usually annual. We'll spread it across 12 months.",
+                fields: [
+                    { key: "insurance", label: "Amount", type: "currency", placeholder: "$5,000" },
+                    { key: "insurancePeriod", label: "Monthly or Annual?", type: "select", options: ["Monthly", "Annual"] }
+                ],
+                section: "section2"
+            },
+            {
+                title: "Vehicle expenses",
+                hint: "Fuel, maintenance, lease, payment — per month.",
+                fields: [
+                    { key: "vehicle", label: "Amount", type: "currency", placeholder: "$400" },
+                    { key: "vehiclePeriod", label: "Monthly or Annual?", type: "select", options: ["Monthly", "Annual"] }
+                ],
+                section: "section2"
+            },
+            {
+                title: "Advertising and marketing",
+                hint: "What you spend to get customers — per month.",
+                fields: [
+                    { key: "advertising", label: "Amount", type: "currency", placeholder: "$500" },
+                    { key: "advPeriod", label: "Monthly or Annual?", type: "select", options: ["Monthly", "Annual"] }
+                ],
+                section: "section2"
+            },
+            {
+                title: "Licensing, permits, subscriptions, misc.",
+                hint: "Everything else: software subscriptions, bank fees, licenses, etc.",
+                fields: [
+                    { key: "miscellaneous", label: "Amount", type: "currency", placeholder: "$200" },
+                    { key: "miscPeriod", label: "Monthly or Annual?", type: "select", options: ["Monthly", "Annual"] }
+                ],
+                section: "section2"
+            },
+            {
+                title: "Professional services",
+                hint: "Accountant, lawyer, consultant — usually annual. Estimate if you're unsure.",
+                fields: [
+                    { key: "professionalServices", label: "Amount", type: "currency", placeholder: "$3,000" },
+                    { key: "profPeriod", label: "Monthly or Annual?", type: "select", options: ["Monthly", "Annual"] }
+                ],
+                section: "section2"
+            },
+            {
+                title: "What's your typical order price?",
+                hint: "What do customers pay you on average? (Revenue, not profit.)",
+                fields: [
+                    { key: "avgOrderPrice", label: "Average price charged", type: "currency", placeholder: "$2,413" }
+                ],
+                section: "section3"
+            },
+            {
+                title: "Food and packaging cost per order",
+                hint: "Ingredients at wholesale + boxes, bags, labels, etc.",
+                fields: [
+                    { key: "foodCost", label: "Cost per order", type: "currency", placeholder: "$825" }
+                ],
+                section: "section3"
+            },
+            {
+                title: "Production labor per order",
+                hint: "How many hours to make, assemble, and pack? Include YOUR time.",
+                fields: [
+                    { key: "laborHours", label: "Hours", type: "number", placeholder: "6", step: "0.5" }
+                ],
+                section: "section3"
+            },
+            {
+                title: "Hourly labor rate",
+                hint: "What you pay for production work (or value your own time at).",
+                fields: [
+                    { key: "laborRate", label: "Hourly rate", type: "currency", placeholder: "$25" }
+                ],
+                section: "section3"
+            },
+            {
+                title: "How many days per week are you open?",
+                hint: "This affects your daily revenue target.",
+                fields: [
+                    { key: "daysOpen", label: "Days", type: "number", placeholder: "5", min: "1", max: "7" }
+                ],
+                section: "section3"
+            }
+        ];
+        
+        let currentQuestion = 0;
+        const data = {
+            annualIncome: 75000,
+            businessSavings: 6000,
+            rent: 1500,
+            rentPeriod: "Monthly",
+            loan: 300,
+            loanPeriod: "Monthly",
+            utilities: 300,
+            utilitiesPeriod: "Monthly",
+            insurance: 5000,
+            insurancePeriod: "Annual",
+            vehicle: 400,
+            vehiclePeriod: "Monthly",
+            advertising: 500,
+            advPeriod: "Monthly",
+            miscellaneous: 200,
+            miscPeriod: "Monthly",
+            professionalServices: 3000,
+            profPeriod: "Annual",
+            avgOrderPrice: 2413,
+            foodCost: 825,
+            laborHours: 6,
+            laborRate: 25,
+            daysOpen: 5
+        };
+        
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            const container = document.getElementById("questionsContainer");
+            
+            let html = `
+                <div class="question-section">
+                    <div class="question-title">${q.title}</div>
+                    <div class="question-hint">${q.hint}</div>
+                    <div class="input-group ${q.fields.length === 1 ? 'full' : ''}">
+            `;
+            
+            q.fields.forEach(field => {
+                if (field.type === "select") {
+                    html += `
+                        <div class="form-field">
+                            <label>${field.label}</label>
+                            <select id="field_${field.key}">
+                                ${field.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                } else if (field.type === "currency") {
+                    html += `
+                        <div class="form-field">
+                            <label>${field.label}</label>
+                            <input type="number" id="field_${field.key}" placeholder="${field.placeholder}" step="1">
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="form-field">
+                            <label>${field.label}</label>
+                            <input type="number" id="field_${field.key}" placeholder="${field.placeholder}" step="${field.step || '1'}" ${field.min ? `min="${field.min}"` : ''} ${field.max ? `max="${field.max}"` : ''}>
+                        </div>
+                    `;
+                }
+            });
+            
+            html += `</div></div>`;
+            container.innerHTML = html;
+            
+            // Populate existing values
+            q.fields.forEach(field => {
+                const input = document.getElementById(`field_${field.key}`);
+                if (input) {
+                    input.value = data[field.key] || "";
+                }
+            });
+            
+            // Update progress
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById("progressFill").style.width = progress + "%";
+            
+            // Update buttons
+            document.getElementById("prevBtn").style.display = currentQuestion > 0 ? "block" : "none";
+            document.getElementById("nextBtn").textContent = currentQuestion === questions.length - 1 ? "See your targets" : "Next";
+        }
+        
+        function saveCurrentQuestion() {
+            const q = questions[currentQuestion];
+            q.fields.forEach(field => {
+                const input = document.getElementById(`field_${field.key}`);
+                if (input) {
+                    data[field.key] = input.value;
+                }
+            });
+        }
+        
+        function calculateTargets() {
+            // Convert everything to monthly
+            const getMonthly = (key, periodKey) => {
+                const amount = parseFloat(data[key]) || 0;
+                const period = data[periodKey];
+                return period === "Annual" ? amount / 12 : amount;
+            };
+            
+            const monthlyOverhead = 
+                getMonthly("rent", "rentPeriod") +
+                getMonthly("loan", "loanPeriod") +
+                getMonthly("utilities", "utilitiesPeriod") +
+                getMonthly("insurance", "insurancePeriod") +
+                getMonthly("vehicle", "vehiclePeriod") +
+                getMonthly("advertising", "advPeriod") +
+                getMonthly("miscellaneous", "miscPeriod") +
+                getMonthly("professionalServices", "profPeriod");
+            
+            const laborCost = (parseFloat(data.laborHours) || 0) * (parseFloat(data.laborRate) || 25) * 1.25;
+            const ccFeePercent = 0.03; // 3% default
+            const avgOrder = parseFloat(data.avgOrderPrice) || 0;
+            const ccFees = avgOrder * ccFeePercent;
+            
+            const contributionPerOrder = 
+                avgOrder - 
+                (parseFloat(data.foodCost) || 0) - 
+                laborCost - 
+                ccFees;
+            
+            const monthlyBreakEven = contributionPerOrder > 0 ? monthlyOverhead / contributionPerOrder : 0;
+            
+            const requiredAnnualIncome = 
+                (parseFloat(data.annualIncome) || 0) * 1.25 +
+                (parseFloat(data.businessSavings) || 0) * 1.25;
+            
+            const ordersNeededPerYear = contributionPerOrder > 0 ? requiredAnnualIncome / contributionPerOrder : 0;
+            const ordersPerMonth = ordersNeededPerYear / 12;
+            const ordersPerWeek = ordersNeededPerYear / 52;
+            const daysOpen = parseFloat(data.daysOpen) || 5;
+            const ordersPerDay = ordersPerMonth / daysOpen;
+            
+            const requiredAnnualRevenue = ordersPerMonth * avgOrder * 12;
+            const requiredMonthlyRevenue = requiredAnnualRevenue / 12;
+            const weeklyRevenue = requiredMonthlyRevenue / 4.3;
+            const dailyRevenue = weeklyRevenue / daysOpen;
+            
+            return {
+                monthlyOverhead,
+                contributionPerOrder,
+                monthlyBreakEven,
+                requiredAnnualIncome,
+                ordersPerMonth,
+                ordersPerWeek,
+                ordersPerDay,
+                requiredAnnualRevenue,
+                requiredMonthlyRevenue,
+                weeklyRevenue,
+                dailyRevenue,
+                avgOrder
+            };
+        }
+        
+        function formatCurrency(n) {
+            return "$" + Math.round(n).toLocaleString();
+        }
+        
+        function formatNumber(n) {
+            return (Math.round(n * 100) / 100).toLocaleString();
+        }
+        
+        function updateDashboard() {
+            const targets = calculateTargets();
+            
+            document.getElementById("breakEvenOrders").textContent = formatNumber(targets.monthlyBreakEven);
+            document.getElementById("ordersToGoal").textContent = formatNumber(targets.ordersPerMonth);
+            document.getElementById("dailyRevenue").textContent = formatCurrency(targets.dailyRevenue);
+            document.getElementById("contribution").textContent = formatCurrency(targets.contributionPerOrder);
+            
+            document.getElementById("annualRevenue").textContent = formatCurrency(targets.requiredAnnualRevenue);
+            document.getElementById("monthlyRevenue").textContent = formatCurrency(targets.requiredMonthlyRevenue);
+            document.getElementById("weeklyRevenue").textContent = formatCurrency(targets.weeklyRevenue);
+            document.getElementById("ordersPerMonth").textContent = formatNumber(targets.ordersPerMonth);
+            document.getElementById("ordersPerWeek").textContent = formatNumber(targets.ordersPerWeek);
+        }
+        
+        document.getElementById("nextBtn").addEventListener("click", () => {
+            saveCurrentQuestion();
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                // Show dashboard
+                document.getElementById("interviewPhase").classList.add("hidden");
+                document.getElementById("dashboardPhase").classList.remove("hidden");
+                updateDashboard();
+                
+                // Setup sliders
+                const targets = calculateTargets();
+                document.getElementById("overheadSlider").value = Math.round(targets.monthlyOverhead);
+                document.getElementById("overheadDisplay").textContent = formatCurrency(targets.monthlyOverhead);
+                
+                setupSliders();
+            }
+        });
+        
+        document.getElementById("prevBtn").addEventListener("click", () => {
+            saveCurrentQuestion();
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        });
+        
+        function setupSliders() {
+            const incomeSlider = document.getElementById("incomeSlider");
+            const orderValueSlider = document.getElementById("orderValueSlider");
+            const overheadSlider = document.getElementById("overheadSlider");
+            
+            incomeSlider.value = data.annualIncome;
+            orderValueSlider.value = data.avgOrderPrice;
+            
+            const updateFromSliders = () => {
+                data.annualIncome = parseFloat(incomeSlider.value);
+                data.avgOrderPrice = parseFloat(orderValueSlider.value);
+                
+                document.getElementById("incomeDisplay").textContent = formatCurrency(data.annualIncome);
+                document.getElementById("orderValueDisplay").textContent = formatCurrency(data.avgOrderPrice);
+                document.getElementById("overheadDisplay").textContent = formatCurrency(parseFloat(overheadSlider.value));
+                
+                updateDashboard();
+            };
+            
+            incomeSlider.addEventListener("input", updateFromSliders);
+            orderValueSlider.addEventListener("input", updateFromSliders);
+            overheadSlider.addEventListener("input", updateFromSliders);
+        }
+        
+        // Start
+        renderQuestion();
+    </script>
+</body>
+</html>
